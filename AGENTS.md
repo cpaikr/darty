@@ -42,6 +42,8 @@ not add placeholder build, lint, or format commands.
 
 ## Document Ownership
 
+- DART skill source: `skill/darty/SKILL.md` and its adjacent resources.
+  Make changes here before refreshing installed copies.
 - CLI installation and usage: `README.md`; Windows recovery and PATH setup:
   `docs/windows-installation.md`
 - Product scope, target surfaces, and non-goals: `VISION.md`

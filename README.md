@@ -244,7 +244,8 @@ and loads installation guidance only when the executable is needed.
 
 Copy the complete `skill/darty` directory into a skill location supported by
 your agent, including `references/` and `agents/`. The installed skill can apply
-implicitly to DART research requests or be invoked explicitly with `$darty`.
+implicitly to DART research requests or be invoked explicitly
+with `$darty` in Codex or `/darty` in Claude Code.
 Install the executable separately using the instructions above. Skill source in
 this repository does not imply release-artifact distribution or local registration.
 
