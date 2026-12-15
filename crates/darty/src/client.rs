@@ -5,7 +5,7 @@ use std::sync::Arc;
 #[cfg(feature = "fixture-origin")]
 use std::time::Duration;
 
-use chrono::{SecondsFormat, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 #[cfg(feature = "fixture-origin")]
 use url::Url;
@@ -506,7 +506,7 @@ struct SystemClock;
 
 impl Clock for SystemClock {
     fn now(&self) -> String {
-        Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
+        format!("{:.3}", Timestamp::now())
     }
 }
 
@@ -744,4 +744,13 @@ fn navigation_entry(node: &ParsedTocNode) -> NavigationEntry {
         id: node.id.clone(),
         title: node.title.clone(),
     }
+}
+
+#[test]
+fn system_clock_reports_utc_with_milliseconds() {
+    let now = SystemClock.now();
+    let timestamp: Timestamp = now.parse().unwrap();
+    assert_eq!(now.len(), 24);
+    assert!(now.ends_with('Z'));
+    assert_eq!(now, format!("{timestamp:.3}"));
 }

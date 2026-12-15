@@ -12,7 +12,7 @@ fixture-origin = []
 
 [dependencies]
 ammonia.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 encoding_rs.workspace = true
 ego-tree.workspace = true
 futures-util.workspace = true
