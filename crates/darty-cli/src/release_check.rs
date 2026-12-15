@@ -10,7 +10,7 @@ use std::{
     time::Duration,
 };
 
-use chrono::{DateTime, SubsecRound, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -162,7 +162,7 @@ pub enum Freshness {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Evidence {
-    observed_at: DateTime<Utc>,
+    observed_at: Timestamp,
     latest: Option<LatestRelease>,
 }
 
@@ -180,7 +180,7 @@ struct LatestRelease {
 struct CacheRecord {
     target: Option<String>,
     evidence: Option<Evidence>,
-    last_failure_at: Option<DateTime<Utc>>,
+    last_failure_at: Option<Timestamp>,
 }
 
 /// The release report shared by `darty version --check` and incidental advisories.
@@ -195,9 +195,9 @@ pub struct ReleaseCheck {
     distribution: Option<Distribution>,
     runtime_certified: Option<bool>,
     freshness: Freshness,
-    observed_at: Option<DateTime<Utc>>,
+    observed_at: Option<Timestamp>,
     age_seconds: Option<i64>,
-    last_refresh_failed_at: Option<DateTime<Utc>>,
+    last_refresh_failed_at: Option<Timestamp>,
     problems: Vec<String>,
 }
 
@@ -278,18 +278,23 @@ pub async fn incidental_advisory() -> Option<Value> {
     if settings.disabled.is_some() {
         return None;
     }
-    run_check(&settings, Mode::Incidental, Utc::now())
+    run_check(&settings, Mode::Incidental, Timestamp::now())
         .await
         .advisory()
 }
 
 /// The explicit report for `darty version --check`; evidence problems are part of it.
 pub async fn explicit_check() -> ReleaseCheck {
-    run_check(&Settings::from_environment(), Mode::Explicit, Utc::now()).await
+    run_check(
+        &Settings::from_environment(),
+        Mode::Explicit,
+        Timestamp::now(),
+    )
+    .await
 }
 
-async fn run_check(settings: &Settings, mode: Mode, now: DateTime<Utc>) -> ReleaseCheck {
-    let now = now.trunc_subsecs(0);
+async fn run_check(settings: &Settings, mode: Mode, now: Timestamp) -> ReleaseCheck {
+    let now = Timestamp::from_second(now.as_second()).expect("valid timestamp");
     if let Some(reason) = settings.disabled {
         return report(None, now, vec![reason.to_owned()]);
     }
@@ -344,7 +349,7 @@ async fn refresh(
     directory: Option<&Path>,
     record: &mut CacheRecord,
     problems: &mut Vec<String>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) {
     let refreshed =
         tokio::time::timeout(REFRESH_BUDGET, fetch_evidence(&settings.manifest_url, now))
@@ -383,7 +388,7 @@ async fn refresh(
     }
 }
 
-fn refresh_due(record: &CacheRecord, now: DateTime<Utc>) -> bool {
+fn refresh_due(record: &CacheRecord, now: Timestamp) -> bool {
     let evidence_fresh = record
         .evidence
         .as_ref()
@@ -395,11 +400,11 @@ fn refresh_due(record: &CacheRecord, now: DateTime<Utc>) -> bool {
 }
 
 // A timestamp in the future is not trusted; it would otherwise suppress refreshes.
-fn within(then: DateTime<Utc>, now: DateTime<Utc>, seconds: i64) -> bool {
-    then <= now && now - then < TimeDelta::seconds(seconds)
+fn within(then: Timestamp, now: Timestamp, seconds: i64) -> bool {
+    then <= now && now.duration_since(then) < SignedDuration::from_secs(seconds)
 }
 
-fn report(record: Option<&CacheRecord>, now: DateTime<Utc>, problems: Vec<String>) -> ReleaseCheck {
+fn report(record: Option<&CacheRecord>, now: Timestamp, problems: Vec<String>) -> ReleaseCheck {
     let evidence = record.and_then(|record| record.evidence.as_ref());
     let latest = evidence.and_then(|evidence| evidence.latest.as_ref());
     let freshness = match evidence {
@@ -433,7 +438,7 @@ fn report(record: Option<&CacheRecord>, now: DateTime<Utc>, problems: Vec<String
         // A future observation has no meaningful age.
         age_seconds: evidence
             .filter(|evidence| evidence.observed_at <= now)
-            .map(|evidence| (now - evidence.observed_at).num_seconds()),
+            .map(|evidence| now.duration_since(evidence.observed_at).as_secs()),
         last_refresh_failed_at: record.and_then(|record| record.last_failure_at),
         problems,
     }
@@ -577,7 +582,7 @@ pub async fn fetch_bounded(
     Ok(Some(body))
 }
 
-async fn fetch_evidence(manifest_url: &str, now: DateTime<Utc>) -> Result<Evidence, String> {
+async fn fetch_evidence(manifest_url: &str, now: Timestamp) -> Result<Evidence, String> {
     let client = http_client()?;
     // GitHub answers 404 when no published release provides a manifest.
     let Some(body) = fetch_bounded(
@@ -692,7 +697,18 @@ mod tests {
         }
     }
 
-    fn time(text: &str) -> DateTime<Utc> {
+    #[test]
+    fn cache_timestamps_round_trip_as_utc_seconds() {
+        let cache = json!({
+            "target": null,
+            "evidence": {"observedAt": "2026-09-30T12:00:00Z", "latest": null},
+            "lastFailureAt": "2026-09-30T13:00:00Z"
+        });
+        let record: CacheRecord = serde_json::from_value(cache.clone()).unwrap();
+        assert_eq!(serde_json::to_value(record).unwrap(), cache);
+    }
+
+    fn time(text: &str) -> Timestamp {
         text.parse().unwrap()
     }
 
@@ -978,7 +994,7 @@ mod tests {
             manifest_url: "http://127.0.0.1:9/unreachable".to_owned(),
             cache_directory: Ok(directory.clone()),
         };
-        let check = run_check(&settings, Mode::Explicit, Utc::now()).await;
+        let check = run_check(&settings, Mode::Explicit, Timestamp::now()).await;
         assert_eq!(check.freshness, Freshness::Unavailable);
         assert_eq!(check.problems.len(), 1);
         assert!(!directory.exists());
@@ -993,7 +1009,7 @@ mod tests {
                 "No user cache directory is available; set DARTY_CACHE_DIR.".to_owned()
             ),
         };
-        let check = run_check(&settings, Mode::Incidental, Utc::now()).await;
+        let check = run_check(&settings, Mode::Incidental, Timestamp::now()).await;
         assert_eq!(check.freshness, Freshness::Unavailable);
         assert_eq!(check.problems.len(), 1, "{:?}", check.problems);
         assert!(check.last_refresh_failed_at.is_none());
@@ -1019,7 +1035,7 @@ mod tests {
     #[tokio::test]
     async fn failed_refresh_keeps_fresh_evidence_saved_concurrently() {
         let directory = temporary_directory("concurrent");
-        let now = Utc::now().trunc_subsecs(0);
+        let now = Timestamp::from_second(Timestamp::now().as_second()).unwrap();
         let fresh = CacheRecord {
             target: TARGET.map(str::to_owned),
             evidence: Some(Evidence {
@@ -1066,7 +1082,7 @@ mod tests {
             manifest_url: "http://127.0.0.1:9/unreachable".to_owned(),
             cache_directory: Ok(file),
         };
-        let check = run_check(&settings, Mode::Incidental, Utc::now()).await;
+        let check = run_check(&settings, Mode::Incidental, Timestamp::now()).await;
         assert!(
             check.last_refresh_failed_at.is_none(),
             "{:?}",
@@ -1081,7 +1097,7 @@ mod tests {
             check.problems
         );
         // The explicit check still refreshes and reports the failure.
-        let check = run_check(&settings, Mode::Explicit, Utc::now()).await;
+        let check = run_check(&settings, Mode::Explicit, Timestamp::now()).await;
         assert!(check.last_refresh_failed_at.is_some());
         assert!(
             check

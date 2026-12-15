@@ -1,8 +1,8 @@
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
-use chrono::{DateTime, Utc};
 use encoding_rs::{EUC_KR, UTF_8};
 use futures_util::StreamExt;
+use jiff::Timestamp;
 use reqwest::{
     Client, Method, StatusCode,
     header::{CONTENT_TYPE, HeaderMap, HeaderValue, REFERER, RETRY_AFTER, USER_AGENT},
@@ -185,7 +185,7 @@ impl SourceTransport {
                 format!("DART returned unexpected HTTP status {}.", status.as_u16()),
                 canonical_url,
             );
-            error.recovery_hint = retry_after_hint(status, response.headers(), Utc::now());
+            error.recovery_hint = retry_after_hint(status, response.headers(), Timestamp::now());
             return Err(error);
         }
 
@@ -261,7 +261,7 @@ fn canonical_url(path: &str) -> String {
         .to_string()
 }
 
-fn retry_after_hint(status: StatusCode, headers: &HeaderMap, now: DateTime<Utc>) -> Option<String> {
+fn retry_after_hint(status: StatusCode, headers: &HeaderMap, now: Timestamp) -> Option<String> {
     if status != StatusCode::TOO_MANY_REQUESTS {
         return None;
     }
@@ -273,10 +273,10 @@ fn retry_after_hint(status: StatusCode, headers: &HeaderMap, now: DateTime<Utc>)
         return (seconds <= MAX_RETRY_AFTER_SECONDS)
             .then(|| format!("Retry after {seconds} seconds."));
     }
-    let date = DateTime::parse_from_rfc2822(value)
-        .ok()?
-        .with_timezone(&Utc);
-    let milliseconds = date.signed_duration_since(now).num_milliseconds();
+    let date = jiff::fmt::rfc2822::DateTimeParser::new()
+        .parse_timestamp(value)
+        .ok()?;
+    let milliseconds = date.duration_since(now).as_millis();
     let seconds = if milliseconds <= 0 {
         0
     } else {
@@ -321,7 +321,7 @@ fn decode(bytes: &[u8], charset: Option<&str>, source_url: &str) -> Result<Strin
 mod tests {
     use std::time::Duration;
 
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use reqwest::{
         StatusCode,
         header::{HeaderMap, HeaderValue, RETRY_AFTER},
@@ -332,10 +332,8 @@ mod tests {
         retry_after_hint,
     };
 
-    fn test_now() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-08-23T00:00:00Z")
-            .expect("fixed test clock")
-            .with_timezone(&Utc)
+    fn test_now() -> Timestamp {
+        "2026-08-23T00:00:00Z".parse().expect("fixed test clock")
     }
 
     #[test]

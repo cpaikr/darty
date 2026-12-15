@@ -5,7 +5,6 @@ mod upgrade;
 
 use std::process::ExitCode;
 
-use chrono::{Months, NaiveDate};
 use clap::{
     Args, Parser, Subcommand, ValueEnum,
     error::{ContextKind, ContextValue, ErrorKind},
@@ -14,6 +13,7 @@ use darty::{
     DartyClient, DartyError, ErrorCode, OutputFormat, ResponseDetail, SearchCompanyReportsRequest,
     SearchCompanyRequest, SortDirection, ViewReportRequest, ViewReportResponse,
 };
+use jiff::{ToSpan, civil::Date};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -605,17 +605,16 @@ async fn run_reports(
     }
     let start_date = required(args.start_date, "--start-date", "startDate", args.pretty)?;
     let end_date = required(args.end_date, "--end-date", "endDate", args.pretty)?;
-    if let (Ok(start), Ok(end)) = (
-        NaiveDate::parse_from_str(&start_date, "%Y%m%d"),
-        NaiveDate::parse_from_str(&end_date, "%Y%m%d"),
+    if let (Ok(start), Ok(earliest)) = (
+        Date::strptime("%Y%m%d", &start_date),
+        Date::strptime("%Y%m%d", &end_date).and_then(|end| end.checked_sub(10.years())),
     ) {
-        let earliest = end.checked_sub_months(Months::new(120)).unwrap_or(end);
         if start < earliest {
             return Err(CliFailure::new(
                 failure(
                     format!(
                         "search-company-reports search period is limited to 10 years. startDate={start_date}, endDate={end_date}; the earliest allowed startDate for this endDate is {}. Split longer periods into windows of 10 years or less.",
-                        earliest.format("%Y%m%d")
+                        earliest.strftime("%Y%m%d")
                     ),
                     Some("startDate"),
                     "Because of DART behavior, call search-company-reports with date windows of 10 years or less.",

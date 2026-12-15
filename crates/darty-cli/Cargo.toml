@@ -17,7 +17,7 @@ doc = false
 
 [dependencies]
 clap.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 darty = { path = "../darty", version = "0.7.1" }
 flate2.workspace = true
 fs4.workspace = true

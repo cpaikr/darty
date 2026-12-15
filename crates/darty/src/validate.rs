@@ -1,4 +1,4 @@
-use chrono::{Datelike, Months, NaiveDate};
+use jiff::{ToSpan, civil::Date};
 
 use crate::{DartyError, SearchCompanyReportsRequest, SearchCompanyRequest, ViewReportRequest};
 
@@ -64,7 +64,7 @@ pub(crate) fn search_company_reports(
             format!(
                 "search-company-reports date windows cannot exceed 10 years; earliest startDate for {} is {}.",
                 request.end_date,
-                earliest.format("%Y%m%d")
+                earliest.strftime("%Y%m%d")
             ),
             "startDate",
             "Split the request into date windows of 10 years or less.",
@@ -247,7 +247,7 @@ fn is_ascii_digits(value: &str, min_length: usize, max_length: usize) -> bool {
         && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-pub(crate) fn parse_date(value: &str, parameter: &str) -> Result<NaiveDate, DartyError> {
+pub(crate) fn parse_date(value: &str, parameter: &str) -> Result<Date, DartyError> {
     if value.len() != 8 || !value.bytes().all(|byte| byte.is_ascii_digit()) {
         return Err(DartyError::invalid(
             format!("{parameter} must be a real date in YYYYMMDD format."),
@@ -255,7 +255,7 @@ pub(crate) fn parse_date(value: &str, parameter: &str) -> Result<NaiveDate, Dart
             "Use a real calendar date in YYYYMMDD format.",
         ));
     }
-    NaiveDate::parse_from_str(value, "%Y%m%d").map_err(|_| {
+    Date::strptime("%Y%m%d", value).map_err(|_| {
         DartyError::invalid(
             format!("{parameter} must be a real date in YYYYMMDD format."),
             parameter,
@@ -264,10 +264,8 @@ pub(crate) fn parse_date(value: &str, parameter: &str) -> Result<NaiveDate, Dart
     })
 }
 
-fn subtract_ten_years(end: NaiveDate) -> NaiveDate {
-    end.checked_sub_months(Months::new(120)).unwrap_or_else(|| {
-        NaiveDate::from_ymd_opt(end.year() - 10, 2, 28).expect("February 28 is valid")
-    })
+fn subtract_ten_years(end: Date) -> Date {
+    end - 10.years()
 }
 
 pub(crate) fn trim_optional(value: &mut Option<String>, parameter: &str) -> Result<(), DartyError> {
@@ -289,6 +287,14 @@ mod tests {
     use crate::SearchCompanyReportsRequest;
 
     use super::{extract_receipt, search_company_reports};
+
+    #[test]
+    fn report_window_clamps_leap_day_to_february_28() {
+        let request = |start| SearchCompanyReportsRequest::new("00126380", start, "20240229");
+        assert!(search_company_reports(request("20140228")).is_ok());
+        let error = search_company_reports(request("20140227")).unwrap_err();
+        assert!(error.message.contains("20140228"));
+    }
 
     #[test]
     fn report_validation_preserves_unknown_disclosure_code_order() {
