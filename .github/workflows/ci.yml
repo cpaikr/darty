@@ -2,8 +2,7 @@ name: CI
 
 on:
   workflow_dispatch:
-  # Same-repo PRs authored by the maintainer run automatically; the job gates
-  # below skip everyone else's PRs, and fork PRs also need workflow approval.
+  # Only maintainer runs may publish statuses. Dependency bots get read-only validation.
   pull_request:
 
 permissions:
@@ -16,6 +15,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  dependency_validation:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor == github.event.pull_request.user.login &&
+      (github.actor == 'renovate[bot]' || github.actor == 'dependabot[bot]') &&
+      (github.triggering_actor == github.actor || github.triggering_actor == 'sjunepark')
+    uses: ./.github/workflows/validate.yml
+    with:
+      source_sha: ${{ github.event.pull_request.head.sha }}
+
   status_pending:
     if: github.actor == 'sjunepark' && github.triggering_actor == 'sjunepark' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.user.login == 'sjunepark' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: blacksmith-2vcpu-ubuntu-2404
