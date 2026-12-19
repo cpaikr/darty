@@ -130,14 +130,17 @@ wire authority, eval harness tests, CLI parity, and mutation sensitivity.
 
 ## Maintainer-controlled Actions
 
-Repository Actions stay enabled, but every job, including reusable jobs,
-requires both the original actor and the rerun actor to be `sjunepark`. CI runs
-automatically for pull requests authored by `sjunepark` from a branch of this
-repository, and otherwise only by manual dispatch. Other authors' pull requests,
-tags, and schedules do not authorize a run; their CI jobs are skipped. Release
-has only a manual dispatch trigger. All outside contributors also require
-workflow approval in the repository's fork policy, including returning
-contributors.
+Full CI runs on same-repository maintainer pull requests and manual
+dispatches. Full CI and release jobs require `sjunepark` as both
+the original and rerun actor. Require workflow approval for all outside
+contributors, including returning contributors.
+
+Same-repository PRs authored and triggered by Renovate or Dependabot run
+only read-only repository validation. The original bot or `sjunepark` may
+rerun it. This check cannot publish `ci/validated-source`. When that status
+is required, review the head and workflow changes first, then have the
+maintainer dispatch full CI on the PR branch and verify the status on the
+same SHA. Other contributors' PRs skip all jobs.
 
 The CI workflow reports the `ci/validated-source` commit status on its exact
 source SHA. It marks the status pending before validation and reports success
