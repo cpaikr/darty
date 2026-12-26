@@ -269,8 +269,20 @@ bun run build
 ./target/release/darty --help
 ```
 
-Bun is used for development and validation tooling. Contributor checks are
-listed in [AGENTS.md](AGENTS.md#commands).
+### Contributor checks
+
+Choose checks by the affected surface.
+
+| Change | Local checks |
+| --- | --- |
+| DART wire and tooling | `bun run check:dart-wire`, `bun run typecheck`, `bun test` |
+| Rust workspace | `cargo +1.88.0 test --workspace --all-features --locked`, `cargo +1.88.0 clippy --workspace --all-targets --all-features --locked -- -D warnings` |
+| CLI compatibility | `bun run test:compat:cli` |
+| Distribution and installation | `bun run check:versions`, `bun run test:sdk`, `bun run test:standalone` |
+
+Keep live calls separate. Opt in with `bun run test:live`. After building,
+a manual search uses `bun run search --keyword <text> --start-date YYYYMMDD --end-date YYYYMMDD`.
+Follow the [release runbook](docs/release.md) for release approvals.
 
 ## Usage boundaries
 
@@ -285,7 +297,10 @@ decisions.
 - [Delivery status and backlog](ROADMAP.md)
 - [Capability and transport contracts](docs/specs/README.md)
 - [Evaluation guidance](evals/README.md)
-- [Release operations](docs/release.md)
+- [Release operations](docs/release.md) and [Windows recovery](docs/windows-installation.md)
+- [Delivery plans](plans/) and [tasks](tasks/)
+- [Live evidence](docs/research/) and [tool design](docs/tools/README.md)
+- [AXI drift review](docs/upstreams/axi.md) and [baseline](docs/upstreams/axi-baseline.json)
 
 ## License
 
