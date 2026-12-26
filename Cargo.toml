@@ -10,7 +10,7 @@ license = "Elastic-2.0"
 repository = "https://github.com/cpaikr/darty"
 
 [workspace.dependencies]
-ammonia = "4.2.6"
+ammonia = "4.2.7"
 async-trait = "0.1.89"
 jiff = { version = "0.2", default-features = false, features = ["std", "serde"] }
 clap = { version = "4.6.6", features = ["derive"] }
