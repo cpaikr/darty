@@ -1,9 +1,12 @@
 # Architecture
 
-Darty has one Rust implementation of eight read-only DART operations, shared
-by a Rust SDK, asynchronous Node SDK, and standalone CLI. This document owns
-repository topology; [VISION.md](VISION.md) owns product scope and
-[ROADMAP.md](ROADMAP.md) owns delivery state.
+The [DART skill](skill/darty/SKILL.md) works through the host's interactive
+browser. Its search reference and optional host metadata travel with the
+skill. It has no runtime dependency on the clients below.
+
+The [deprecated clients](ROADMAP.md#current) share one Rust implementation
+of eight read-only operations across a Rust SDK, asynchronous Node SDK and
+standalone CLI. The rest of this document describes that implementation.
 
 ## Implementation boundary
 

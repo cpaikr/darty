@@ -1,14 +1,19 @@
 # Evals
 
-Evals measure realistic task usefulness through the Rust CLI subprocess.
+## Browser skill
+
+Use the [offline browser scenarios](skill/browser.md) to evaluate the
+[current skill](../skill/darty/SKILL.md). Check that a detached copy can
+resolve every local reference and that its invocation metadata matches
+the folder name. Do not use the CLI runners to test this skill.
+
+The [September evaluation](skill/evaluation.md) and [invocation revision](skill/invocation-2026-09-11.md)
+cover the earlier CLI skill only.
+
+## Legacy CLI tracks
+
+The remaining instructions concern the [deprecated clients](../ROADMAP.md#current).
 [The release runbook](../docs/release.md) owns artifact availability and validation.
-Tests own deterministic contracts, parsers, SDK consumers, and CLI mechanics.
-
-## Current tracks
-
-The separate [consumer skill evaluation](skill/evaluation.md) records offline
-decision and activation-policy trials for the repository-owned skill. It does
-not certify live DART retrieval or release installation.
 
 | Track | Command | Boundary |
 |---|---|---|

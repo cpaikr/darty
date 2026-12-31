@@ -1,10 +1,20 @@
 # Roadmap
 
-This document owns delivery order and remaining work. [README](README.md) owns
-release availability, [ARCHITECTURE](ARCHITECTURE.md) describes the implemented
-system, and [VISION](VISION.md) defines the accepted target.
-
 ## Current
+
+On 2026-12-31 we deprecated the direct-access CLI, Rust SDK and Node SDK.
+Stop feature development and new deployments of those clients. Retain the
+source, releases, fixtures and installation notes for existing users and
+maintenance. The [original design](VISION.md) and tasks below are historical.
+
+For occasional research, maintain the [browser skill](skill/darty/SKILL.md)
+and its [offline checks](evals/skill/browser.md). We could not verify a
+request limit for direct clients, and other users on a shared network could
+lose access. The December connectivity incident
+did not establish what triggered the failures. The skill respects the same
+access restrictions and does not run as an automatic fallback.
+
+## Previous client work
 
 The `view-report` fix for shells listing related filings
 ([#49](https://github.com/cpaikr/darty/issues/49)) and the October 2026 RustSec
@@ -20,7 +30,7 @@ The Rust rewrite and workflow evaluation repair are complete. The [readiness evi
 remains a bounded diagnostic result, not a claim of reliable autonomous research;
 [release approvals](docs/release.md#release-approvals) remain separate gates.
 
-## Tasks
+## Inactive client backlog
 
 - [Expand held-out CLI workflow evals](tasks/expand-cli-workflow-evals.md)
 - [Make DART industry codes discoverable](tasks/discover-industry-codes.md)

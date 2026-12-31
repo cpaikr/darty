@@ -1,2 +1,6 @@
+interface:
+  display_name: "DART Disclosure Research"
+  short_description: "Find and cite Korean disclosures in the app’s browser"
+  default_prompt: "Use $darty to find a Korean DART filing in this app’s browser and cite the relevant section."
 policy:
   allow_implicit_invocation: true

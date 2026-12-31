@@ -1,10 +1,12 @@
 # DART Website Provider Qualification
 
-Status: technical live evidence refreshed for all six source-backed operations;
-maintainer production approval remains pending. Viewer drift is technically
-reconciled; explicit maintainer requalification is still required.
+Status: the [direct clients are deprecated](../../ROADMAP.md#current).
+Qualification remains on hold after the December access failures.
+The September baseline covers all six source-backed operations.
+This record concerns the legacy clients. The separate browser skill has
+no dependency on their HTTP transport or recovery logic.
 Owner: Darty maintainers.
-Last reviewed: 2026-09-08.
+Last reviewed: 2026-12-31.
 
 This record evaluates whether the DART website is operationally suitable for
 bounded, read-only use by the Rust implementation. It is not protocol authority, a public

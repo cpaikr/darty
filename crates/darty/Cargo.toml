@@ -1,6 +1,6 @@
 [package]
 name = "darty"
-description = "Read-only Rust SDK for DART querying and retrieval"
+description = "Deprecated read-only Rust SDK for DART querying and retrieval. Maintenance only."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

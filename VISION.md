@@ -1,9 +1,13 @@
-# DART Access Tool Vision
+# Original DART client design
+
+This document preserves the design of the deprecated CLI and SDKs. The
+[maintenance decision](ROADMAP.md#current) supersedes the goals below.
+For new research use the [browser skill](skill/darty/SKILL.md).
 
 ## Product
 
 - `name`: `darty`
-- `status`: accepted target
+- `status`: historical
 - `domain`: Korean corporate disclosures, filing metadata, and document sections from DART
 - `users`: LLM agents, agent developers, investors, researchers, and internal automation that need reliable DART access
 

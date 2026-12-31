@@ -1,5 +1,9 @@
 # Release
 
+This runbook covers maintenance of the [deprecated CLI and SDKs](../ROADMAP.md#current).
+The [browser skill](../skill/darty/SKILL.md) is independent of the native
+artifacts. Updating it requires no client release or version tag.
+
 The repository publishes the Rust standalone CLI, Rust SDK crate, and native Node
 SDK tarballs through public GitHub Releases. [README](../README.md) records
 release availability and CLI installation; v0.6.0 contains the historical
