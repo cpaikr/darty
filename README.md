@@ -1,18 +1,44 @@
-# darty
+# Darty
 
-Darty is a read-only tool for searching and retrieving Korean corporate
-disclosures from DART. Humans and agents can use the same `darty` CLI subprocess
-contract. A Rust SDK and asynchronous Node SDK expose the same operations through
-one Rust implementation.
+> **Deprecated on 2026-12-31.** The Darty CLI, Rust SDK and Node SDK are in
+> maintenance mode. Use the [DART browser skill](skill/darty/SKILL.md) for new
+> research. [Past releases](https://github.com/cpaikr/darty/releases)
+> remain available for existing integrations.
 
-Darty reads DART's public web surfaces. It does not use the official OpenDART API,
-and changes to DART's website can affect results or parsers.
+## Agent skill
 
-The published Rust release is
-[v0.7.1](https://github.com/cpaikr/darty/releases/tag/v0.7.1). The earlier v0.6.0
-CLI used Bun/TypeScript. See the [roadmap](ROADMAP.md) for subsequent work.
+The skill uses the current app's integrated browser to search Korean DART
+filings, open reports and attachments, and cite the sections it actually
+reads. It needs no Darty executable, SDK, API key or build step.
+
+1. Copy or import the complete [`skill/darty`](skill/darty/) folder into a
+   host that supports skills. When migrating, replace the previous CLI skill
+   as a unit. Keep the `darty` name, `references/` and `agents/` together.
+2. Start a session with an interactive browser. The skill uses the browser
+   available in that session, whether it's the T3 Code browser, an in-app
+   ChatGPT tab or a browser on a cloud desktop. Capabilities vary by host.
+3. Ask for DART research, or invoke `$darty` where supported. For example,
+   "삼성전자 2025년 사업보고서에서 배당에 관한 사항을 찾고, 정정 여부와
+   접수번호, 원문 링크, 해당 목차를 알려줘."
+
+If the host cannot operate a browser, the skill identifies the missing step
+and can work from a supplied filing. A failed search leaves coverage unknown.
+The skill neither restores blocked access nor provides a programmatic API.
+
+## Legacy clients
+
+The [maintenance decision](ROADMAP.md#current) covers all three clients.
+[v0.7.1](https://github.com/cpaikr/darty/releases/tag/v0.7.1) is the published
+Rust release. These clients read DART's public web pages directly without
+using the official OpenDART API. The browser skill is distributed separately.
+
+<details>
+<summary>Existing installations, upgrades, CLI and SDK reference</summary>
 
 ## Installation
+
+These steps are for existing CLI users. For a new research setup, install
+only the [browser skill](#agent-skill).
 
 Download the archive for your platform, `SHA256SUMS`, and the matching installer
 from the same [public GitHub Release](https://github.com/cpaikr/darty/releases).
@@ -236,19 +262,6 @@ Pacing does not coordinate separate machines or users with different state
 directories, and does not guarantee that DART will permit a request. No official
 DART rate limit is established. See the [provider policy](docs/research/dart-provider-qualification.md#pacing).
 
-## Agent skill
-
-The consumer skill source is in [`skill/darty`](skill/darty/SKILL.md). It guides
-agents through company and filing discovery, report sections, and citations,
-and loads installation guidance only when the executable is needed.
-
-Copy the complete `skill/darty` directory into a skill location supported by
-your agent, including `references/` and `agents/`. The installed skill can apply
-implicitly to DART research requests or be invoked explicitly
-with `$darty` in Codex or `/darty` in Claude Code.
-Install the executable separately using the instructions above. Skill source in
-this repository does not imply release-artifact distribution or local registration.
-
 ## SDK and local development
 
 The [Rust SDK](crates/darty/) and [asynchronous Node SDK](packages/node/) share
@@ -269,20 +282,23 @@ bun run build
 ./target/release/darty --help
 ```
 
-### Contributor checks
+</details>
+
+## Contributor checks
 
 Choose checks by the affected surface.
 
 | Change | Local checks |
 | --- | --- |
+| Browser skill | [Offline scenarios](evals/skill/browser.md) and package validation |
 | DART wire and tooling | `bun run check:dart-wire`, `bun run typecheck`, `bun test` |
 | Rust workspace | `cargo +1.88.0 test --workspace --all-features --locked`, `cargo +1.88.0 clippy --workspace --all-targets --all-features --locked -- -D warnings` |
 | CLI compatibility | `bun run test:compat:cli` |
 | Distribution and installation | `bun run check:versions`, `bun run test:sdk`, `bun run test:standalone` |
 
-Keep live calls separate. Opt in with `bun run test:live`. After building,
-a manual search uses `bun run search --keyword <text> --start-date YYYYMMDD --end-date YYYYMMDD`.
-Follow the [release runbook](docs/release.md) for release approvals.
+The legacy live checks are separate and require explicit opt-in. Keep them
+off for skill work. Follow the [release runbook](docs/release.md) for
+maintenance release approvals.
 
 ## Usage boundaries
 
@@ -292,9 +308,9 @@ decisions.
 
 ## Documentation
 
-- [Product direction and non-goals](VISION.md)
+- [Original client design and non-goals](VISION.md)
 - [Implementation architecture](ARCHITECTURE.md)
-- [Delivery status and backlog](ROADMAP.md)
+- [Maintenance decision and history](ROADMAP.md)
 - [Capability and transport contracts](docs/specs/README.md)
 - [Evaluation guidance](evals/README.md)
 - [Release operations](docs/release.md) and [Windows recovery](docs/windows-installation.md)

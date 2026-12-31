@@ -1,5 +1,6 @@
 {
   "name": "@sjunepark/darty",
+  "description": "Deprecated Darty CLI and SDK workspace. Use the browser skill for new DART research.",
   "version": "0.7.1",
   "license": "Elastic-2.0",
   "type": "module",

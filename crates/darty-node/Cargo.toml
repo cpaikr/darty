@@ -1,6 +1,6 @@
 [package]
 name = "darty-node"
-description = "Asynchronous Node.js binding for the Darty Rust SDK"
+description = "Deprecated asynchronous Node.js binding for the Darty Rust SDK. Maintenance only."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

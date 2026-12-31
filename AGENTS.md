@@ -1,16 +1,21 @@
 # AGENTS.md
 
-Darty retrieves DART disclosures read-only. Keep the eight operations in
-`crates/darty`, with the Rust CLI and asynchronous Node SDK as adapters.
+Use the standalone [browser skill](skill/darty/SKILL.md) for new DART research.
+It uses the current host's interactive browser. Validate skill changes with
+the [offline scenarios](evals/skill/browser.md).
+
+The direct-access CLI and SDKs are [deprecated](ROADMAP.md#current). For
+maintenance, keep the eight read-only operations in `crates/darty`, with
+the Rust CLI and asynchronous Node SDK as adapters.
 Start with [README.md](README.md) for release availability,
 [local checks](README.md#contributor-checks) and the
 [document map](README.md#documentation). Read the relevant research and
 specifications before changing wire, parser or capability behavior.
 
-Edit [the skill source](skill/darty/SKILL.md) and its resources before
-refreshing installed copies. Preserve source URLs, receipt numbers and
-section locators. Report material warnings and unread pages or content
-windows. An incomplete search cannot establish absence.
+Edit the skill source and its resources before refreshing installed copies.
+Preserve source URLs, receipt numbers and section locators. Report material
+warnings and unread pages or content windows. An incomplete search cannot
+establish absence.
 
 ## Release and Publishing
 

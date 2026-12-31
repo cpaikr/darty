@@ -1,6 +1,6 @@
 [package]
 name = "darty-cli"
-description = "Standalone command-line interface for the Darty Rust SDK"
+description = "Deprecated standalone command-line interface for the Darty Rust SDK. Maintenance only."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

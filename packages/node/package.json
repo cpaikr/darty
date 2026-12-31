@@ -1,5 +1,6 @@
 {
   "name": "@sjunepark/darty",
+  "description": "Deprecated Node SDK for Korean DART disclosures. Maintenance only.",
   "version": "0.7.1",
   "type": "module",
   "main": "./index.js",
